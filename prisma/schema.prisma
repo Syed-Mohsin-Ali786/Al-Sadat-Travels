@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ─── Admin User ───────────────────────────────────────────────
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Tour Packages ────────────────────────────────────────────
+model Tour {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  description   String
+  shortDesc     String
+  coverImage    String
+  images        String   // JSON array of image URLs
+  duration      String   // e.g. "5 Days / 4 Nights"
+  days          Int
+  nights        Int
+  difficulty    String   // Easy, Moderate, Challenging, Extreme
+  luxuryLevel   String   // Standard, Premium, Luxury, Ultra-Luxury
+  pricePKR      Int
+  priceUSD      Float
+  priceEUR      Float
+  maxGroupSize  Int      @default(12)
+  location      String
+  highlights    String   // JSON array
+  inclusions    String   // JSON array
+  exclusions    String   // JSON array
+  itinerary     String   // JSON array of day-by-day objects
+  featured      Boolean  @default(false)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  reviews       Review[]
+  bookings      Booking[]
+}
+
+// ─── Vehicles / Fleet ─────────────────────────────────────────
+model Vehicle {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  brand           String
+  model           String
+  year            Int
+  type            String   // SUV, Sedan, Van, etc.
+  description     String
+  features        String   // JSON array
+  coverImage      String
+  images          String   // JSON array
+  pricePerDayPKR  Int
+  pricePerDayUSD  Float
+  pricePerDayEUR  Float
+  seats           Int
+  availableForRental Boolean @default(true)
+  packageOnly     Boolean  @default(false)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  bookings        Booking[]
+}
+
+// ─── Bakery & Store Items ─────────────────────────────────────
+model BakeryItem {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  category    String   // Pastry, Cake, Bread, Snack, General
+  coverImage  String
+  images      String   // JSON array
+  pricePKR    Int
+  priceUSD    Float
+  priceEUR    Float
+  available   Boolean  @default(true)
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Reviews ──────────────────────────────────────────────────
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  country   String
+  rating    Int      // 1-5
+  comment   String
+  tourId    String?
+  approved  Boolean  @default(false)
+  featured  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  tour      Tour?    @relation(fields: [tourId], references: [id])
+}
+
+// ─── Bookings / Inquiries ─────────────────────────────────────
+model Booking {
+  id          String   @id @default(cuid())
+  type        String   // tour, rental
+  name        String
+  email       String
+  phone       String
+  country     String
+  message     String?
+  tourId      String?
+  vehicleId   String?
+  travelDate  String?
+  groupSize   Int?
+  status      String   @default("pending") // pending, contacted, confirmed, cancelled
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tour        Tour?    @relation(fields: [tourId], references: [id])
+  vehicle     Vehicle? @relation(fields: [vehicleId], references: [id])
+}
+
+// ─── Blog Posts ───────────────────────────────────────────────
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  coverImage  String
+  tags        String   // JSON array
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Gallery ──────────────────────────────────────────────────
+model GalleryImage {
+  id          String   @id @default(cuid())
+  title       String
+  imageUrl    String
+  category    String   // Landscape, Culture, Adventure, Food, Transport
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+// ─── Site Settings ────────────────────────────────────────────
+model SiteSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
